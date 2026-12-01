@@ -1,0 +1,23 @@
+{
+  "porta": 8001,
+  "escutar": "127.0.0.1",
+  "dono": {
+    "nome": "Dev Pedro ☕︎",
+    "emails": [
+      "pedromsqta1@gmail.com"
+    ]
+  },
+  "criador": {
+    "nome": "Dev Pedro ☕︎",
+    "emails": [
+      "pedromsqta1@gmail.com"
+    ]
+  },
+  "google": {
+    "clientId": "986999118447-hq1ie7mp0n30jdb3jevfqaod1eknsnf7.apps.googleusercontent.com"
+  },
+  "sessao": {
+    "horasCliente": 720,
+    "horasAdmin": 12
+  }
+}

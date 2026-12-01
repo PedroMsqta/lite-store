@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ver() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function dono() {
+      return ver() && request.auth.token.email == 'pedromsqta1@gmail.com';
+    }
+    function adm() {
+      return dono() || (ver() && exists(/databases/$(database)/documents/admins/$(request.auth.token.email)));
+    }
+    match /loja/{d} {
+      allow read: if true;
+      allow write: if adm();
+    }
+    match /produtos/{d} {
+      allow read: if true;
+      allow write: if adm();
+    }
+    match /pedidos/{d} {
+      allow create: if request.auth != null && request.resource.data.clienteId == request.auth.uid;
+      allow read: if request.auth != null && (resource.data.clienteId == request.auth.uid || adm());
+      allow update, delete: if adm();
+    }
+    match /usuarios/{u} {
+      allow read: if request.auth != null && (request.auth.uid == u || adm());
+      allow create, update: if request.auth != null && request.auth.uid == u;
+      allow delete: if adm();
+    }
+    match /nomes/{n} {
+      allow get: if true;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+    }
+    match /admins/{e} {
+      allow read: if request.auth != null && (request.auth.token.email == e || adm());
+      allow write: if dono();
+    }
+    match /auditoria/{d} {
+      allow read, create: if adm();
+    }
+    match /contador/{d} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.n == 1001;
+      allow update: if request.auth != null && request.resource.data.n == resource.data.n + 1;
+    }
+  }
+}

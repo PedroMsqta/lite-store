@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lite Store</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/configuracao.js"></script>
+<script src="assets/servidor.js"></script>
+<script src="assets/tema.js"></script>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/auth.css">
+<style>
+.perfil{align-items:flex-start;flex-wrap:nowrap}.perfil > div:nth-child(2){flex:1;min-width:0}
+.perfil .meav .av{width:46px;height:46px;border-radius:50%;font-size:15px;box-shadow:0 0 0 2px rgba(255,255,255,.1)}
+.perfil.google .meav .av{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(66,133,244,.55)}
+.perfil small{white-space:normal;word-break:break-all;overflow:visible;text-overflow:clip;line-height:1.35}
+.perfil b{white-space:normal;word-break:break-word}
+.gtag{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 8px 3px 6px;border-radius:999px;font-size:10.5px;font-weight:600;color:#e8e8ec;background:rgba(255,255,255,.07);border:1px solid var(--line-2)}
+.gtag svg{width:12px;height:12px}
+.perfil .out{margin-left:auto}
+</style>
+<link rel="stylesheet" href="assets/lite.css?v=3">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+
+<div class="app" id="app" hidden>
+  <div class="scrim" id="scrim"></div>
+  <aside class="sidebar glass">
+    <div class="brand">
+      <div class="brand-ic"><svg viewBox="0 0 24 24" fill="#fff"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.6L13.5 2Z"/></svg></div>
+      <div><b id="brandName">Loja</b><small id="brandSub"></small></div>
+    </div>
+    <div class="menu-label">MENU</div>
+    <button class="nav-btn" data-view="inicio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Visão geral</button>
+    <button class="nav-btn" data-view="produtos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+      Produtos <span class="pill" id="navCount">0</span></button>
+    <button class="nav-btn" data-view="pedidos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+      Meus pedidos</button>
+    <a class="nav-btn" id="navWpp" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5Z"/></svg>
+      Atendimento</a>
+    <a class="nav-btn" id="navAdm" href="admin.html" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5Z"/><path d="m9 12 2 2 4-4"/></svg>
+      Painel ADM</a>
+    <div id="gLink" hidden style="padding:0 6px 10px"><p style="margin:0 0 8px;font-size:12px;color:var(--muted)">Conecte o Google para trazer sua foto de perfil automaticamente.</p><div class="gwrap" id="gLinkBtn"></div></div>
+    <div class="side-foot perfil">
+      <div id="meAv" class="meav"></div>
+      <div style="min-width:0"><b id="meNome"></b><small id="meEmail"></small><span class="gtag" id="meG" hidden><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.4-4.7 3.4-8Z"/><path fill="#34A853" d="M12 23c3 0 5.4-1 7.2-2.7l-3.5-2.7c-1 .7-2.200 1.100-3.700 1.100-2.800 0-5.200-1.900-6-4.500H2.400v2.800A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M6 14.200a6.600 6.600 0 0 1 0-4.200V7.200H2.400a11 11 0 0 0 0 9.800L6 14.200Z"/><path fill="#EA4335" d="M12 5.400c1.600 0 3 .6 4.200 1.600l3.100-3.100A11 11 0 0 0 2.400 7.200L6 10c.8-2.600 3.200-4.600 6-4.600Z"/></svg>Conta Google</span></div>
+      <button class="out" id="btnSair" title="Sair" aria-label="Sair"></button>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar glass">
+      <button class="burger" id="burger" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg></button><i class="tb-sep" aria-hidden="true"></i>
+      <div class="top-title" id="topTitle" hidden>Meus pedidos</div>
+      <label class="search" id="searchBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar produto, plano…" autocomplete="off">
+      </label>
+      <div class="seg-wrap" id="catSegBox" hidden><div class="seg" id="catSeg"></div></div>
+      <div class="seg-wrap" id="segBox"><div class="seg" id="sortSeg">
+        <button data-s="todos" class="on">Todos</button>
+        <button data-s="destaque">Destaques</button>
+        <button data-s="menor">Menor preço</button>
+        <button data-s="maior">Maior preço</button>
+      </div></div>
+    </header>
+
+    <section class="view" id="view-inicio">
+      <div class="hero glass">
+        <div style="position:relative;z-index:1">
+          <h1 id="heroTitle"></h1>
+          <p>Escolha o produto, selecione o plano e finalize direto pelo WhatsApp.</p>
+          <div class="actions">
+            <button class="btn btn-primary" data-go="produtos">Ver produtos
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button class="btn btn-ghost" data-go="pedidos">Meus pedidos</button>
+          </div>
+        </div>
+        <div class="hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat glass"><div class="stat-top">Produtos<div class="stat-ic i-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div></div>
+          <div class="stat-v" id="stProd">0</div><div class="stat-s"><span class="badge ok">Disponíveis</span>no catálogo</div></div>
+        <div class="stat glass"><div class="stat-top">Planos<div class="stat-ic i-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div></div>
+          <div class="stat-v" id="stPlanos">0</div><div class="stat-s"><span class="badge ok">Flexíveis</span>escolha o seu</div></div>
+        <div class="stat glass"><div class="stat-top">A partir de<div class="stat-ic i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div>
+          <div class="stat-v" id="stMin">—</div><div class="stat-s"><span class="badge ok">Melhor preço</span>da loja</div></div>
+        <div class="stat glass"><div class="stat-top">Seus pedidos<div class="stat-ic i-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg></div></div>
+          <div class="stat-v" id="stPed">0</div><div class="stat-s"><span class="badge warn" id="stPend">0 pendentes</span></div></div>
+      </div>
+
+      <div class="card glass">
+        <div class="card-h"><div><h2>Destaques</h2><p>Os produtos mais procurados da loja</p></div>
+          <button class="btn btn-ghost btn-sm" data-go="produtos">Ver todos</button></div>
+        <div class="grid" id="gridDestaque"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-produtos">
+      <div class="card glass">
+        <div class="card-h"><div><h2>Catálogo de produtos</h2><p id="catSub"></p></div></div>
+        <div class="grid" id="gridAll"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-pedidos">
+      <div class="card glass">
+        <div class="card-h"><div><h2>Meus pedidos</h2><p>Acompanhe o status das suas compras</p></div></div>
+        <div id="pedidosBox"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="assets/base.js"></script>
+<script src="assets/auth.js"></script>
+<script src="assets/loja.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="assets/fundo3d.js"></script>
+<script src="assets/tilt3d.js"></script>
+</body>
+</html>

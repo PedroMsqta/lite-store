@@ -1,0 +1,516 @@
+/* =========================================================
+   Lite Store — Design System (inspirado na Lite Store FF)
+   Neo-brutalist + 3D CSS
+   ========================================================= */
+
+/* ---------- Tokens ---------- */
+:root,
+html[data-tema],
+html[data-tema="branco"] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --ink: #0a0a0a;
+  --muted: #555555;
+  --dim: #888888;
+  --line: #0a0a0a;
+  --line-soft: rgba(10, 10, 10, 0.16);
+  --shadow: 6px 6px 0 #0a0a0a;
+  --shadow-lg: 8px 8px 0 #0a0a0a;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+  --font: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* compat com base.css */
+  --glass: rgba(255, 255, 255, 0.96);
+  --line-2: rgba(10, 10, 10, 0.3);
+  --text: #0a0a0a;
+  --accent: #0a0a0a;
+  --accent-2: #1a1a1a;
+  --accent-rgb: 10, 10, 10;
+  --accent-text: #0a0a0a;
+  --on-accent: #ffffff;
+  --toggle-on: #0a0a0a;
+  --green: #16a34a;
+  --amber: #d97706;
+  --red: #dc2626;
+  --blue: #2563eb;
+  --purple: #7c3aed;
+}
+
+/* ---------- Reset visual forte ---------- */
+html,
+body {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  font-family: var(--font) !important;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100%;
+}
+
+/* Esconde fundos escuros / orbs / day-night antigos */
+#bg,
+.vignette,
+.orb,
+.scene,
+.dn-paused {
+  display: none !important;
+}
+
+/* Canvas 3D do fundo (Three.js) */
+#lite3d {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.app,
+.auth,
+.shell,
+main,
+.lp {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Tipografia ---------- */
+h1, h2, h3, h4, .brand, .top-title, .p-price, .money {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.muted, .hint, .p-desc, small {
+  color: var(--muted);
+}
+
+/* ---------- Glass / Cards / Superfícies ---------- */
+.glass,
+.card,
+.pcard,
+.stat,
+.lp-card,
+.lp-box,
+.banner,
+.table,
+.topbar,
+.sidebar,
+.modal > div,
+.lp-modal > div {
+  background: var(--surface) !important;
+  border: 2px solid var(--ink) !important;
+  box-shadow: var(--shadow) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-radius: var(--radius) !important;
+}
+
+.modal > div,
+.lp-modal > div {
+  box-shadow: var(--shadow-lg) !important;
+}
+
+/* ---------- Botões ---------- */
+.btn,
+.btn-primary,
+.btn-ghost,
+.btn-danger,
+.p-buy,
+.gbtn,
+.admin-btn {
+  border-radius: var(--radius-pill) !important;
+  font-weight: 600 !important;
+  font-family: var(--font) !important;
+  border: 2px solid var(--ink) !important;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  touch-action: manipulation;
+}
+
+.btn-primary,
+.p-buy,
+.gbtn {
+  background: var(--ink) !important;
+  color: #fff !important;
+}
+
+.btn,
+.btn-ghost,
+.btn-danger {
+  background: #fff !important;
+  color: var(--ink) !important;
+}
+
+.btn:hover,
+.p-buy:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.btn:active,
+.p-buy:active {
+  transform: scale(0.96);
+}
+
+/* ---------- Navegação / Sidebar ---------- */
+.nav-btn {
+  color: var(--ink) !important;
+  border-radius: 14px !important;
+  font-weight: 600;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.nav-btn:hover {
+  background: rgba(10, 10, 10, 0.06);
+}
+
+.nav-btn.active {
+  background: var(--ink) !important;
+  color: #fff !important;
+}
+
+.nav-btn.active svg,
+.nav-btn.active * {
+  color: #fff !important;
+  stroke: #fff !important;
+}
+
+.badge,
+.pill {
+  border: 1.5px solid var(--ink) !important;
+  color: var(--ink) !important;
+  background: #fff !important;
+  border-radius: var(--radius-pill) !important;
+  font-weight: 600;
+}
+
+/* ---------- Inputs ---------- */
+input,
+textarea,
+select,
+.inp,
+.search,
+.dd-btn,
+.dd-panel {
+  background: #fff !important;
+  color: var(--ink) !important;
+  border: 1.5px solid var(--ink) !important;
+  border-radius: var(--radius-sm) !important;
+  font-family: var(--font) !important;
+}
+
+.dd-opt.sel,
+.seg .on,
+.seg button.on {
+  background: var(--ink) !important;
+  color: #fff !important;
+}
+
+.toast {
+  background: var(--ink) !important;
+  color: #fff !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 14px !important;
+}
+
+.toggle.on {
+  background: var(--ink) !important;
+}
+
+/* ---------- Product cards (3D) ---------- */
+.grid {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.pcard,
+.card {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s var(--ease), box-shadow 0.25s;
+  will-change: transform;
+  opacity: 0;
+  translate: 0 36px;
+  animation: cardIn 0.7s var(--ease) forwards;
+}
+
+.pcard.on,
+.card.on {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@keyframes cardIn {
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.pcard:hover,
+.card:hover {
+  box-shadow: 10px 10px 0 #0a0a0a !important;
+}
+
+.pcard .p-head,
+.pcard .p-desc,
+.pcard .p-plans,
+.pcard .p-price,
+.pcard .p-buy {
+  transform: translateZ(24px);
+}
+
+/* stagger leve nos cards */
+.grid .pcard:nth-child(1) { animation-delay: 0.05s; }
+.grid .pcard:nth-child(2) { animation-delay: 0.1s; }
+.grid .pcard:nth-child(3) { animation-delay: 0.15s; }
+.grid .pcard:nth-child(4) { animation-delay: 0.2s; }
+.grid .pcard:nth-child(5) { animation-delay: 0.25s; }
+.grid .pcard:nth-child(6) { animation-delay: 0.3s; }
+.grid .pcard:nth-child(n+7) { animation-delay: 0.35s; }
+
+/* ---------- Hero da loja ---------- */
+.hero {
+  perspective: 900px;
+  overflow: visible !important;
+}
+
+.hero h1 {
+  font-size: clamp(36px, 8vw, 72px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  transform-style: preserve-3d;
+  animation: floatY 5s ease-in-out infinite;
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--ink);
+  display: block;
+}
+
+@keyframes floatY {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+/* ---------- Stats ---------- */
+.stat {
+  transition: transform 0.25s var(--ease);
+}
+
+.stat:hover {
+  transform: translateY(-4px);
+  box-shadow: 8px 8px 0 #0a0a0a !important;
+}
+
+/* ---------- Topbar / Brand ---------- */
+.brand-ic {
+  background: var(--ink) !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+}
+
+.topbar {
+  border-bottom: 2px solid var(--ink) !important;
+}
+
+/* ---------- Landing page (index) overrides ---------- */
+.lp {
+  background: #fff !important;
+  color: var(--ink) !important;
+}
+
+body[style] {
+  background: #fff !important;
+}
+
+.lp-vid,
+.lp-sh {
+  display: none !important;
+}
+
+.lp svg,
+.lp-brand svg,
+.lp-hero > svg {
+  stroke: #0a0a0a !important;
+}
+
+.lp svg circle[fill],
+.lp-brand svg circle[fill],
+.lp-hero > svg circle[fill] {
+  fill: #0a0a0a !important;
+}
+
+.lp-l,
+.lp-r,
+.lp-in,
+.lp-hero,
+.lp-nav,
+.lp-q {
+  color: var(--ink) !important;
+}
+
+.lp-hero h1 {
+  color: var(--ink) !important;
+  animation: floatY 5s ease-in-out infinite;
+}
+
+.lp-hero h1 em {
+  color: transparent !important;
+  -webkit-text-stroke: 2px var(--ink);
+}
+
+.lp-brand,
+.lp-cta,
+.lp-menu,
+.lp-acc,
+.lp-pills span,
+.lp-soc a {
+  color: var(--ink) !important;
+  border-color: var(--ink) !important;
+}
+
+.lp-cta,
+.lp-menu,
+.lp-acc {
+  background: var(--ink) !important;
+  color: #fff !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: var(--radius-pill) !important;
+}
+
+.lp-pills span {
+  background: #fff !important;
+  border: 1.5px solid var(--ink) !important;
+  border-radius: var(--radius-pill) !important;
+}
+
+.lp-pane {
+  border: 2px solid var(--ink) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--shadow-lg) !important;
+  background: #fff !important;
+}
+
+/* ---------- Admin ---------- */
+.admin-btn {
+  animation: adminPulse 3s ease-in-out infinite;
+}
+
+@keyframes adminPulse {
+  50% { box-shadow: 0 0 0 5px rgba(10, 10, 10, 0.08); }
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 600px) {
+  .pcard,
+  .card,
+  .stat {
+    box-shadow: 4px 4px 0 #0a0a0a !important;
+  }
+
+  .hero h1 {
+    font-size: clamp(32px, 12vw, 48px);
+  }
+}
+
+@media (min-width: 960px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 959px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* ---------- Acessibilidade ---------- */
+@media (hover: none) {
+  .pcard,
+  .card {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Overrides finais de contraste ---------- */
+.sidebar,
+.topbar,
+.card-h h2,
+.card-h p,
+.stat-v,
+.stat-top,
+.p-head h3,
+.p-price b,
+.table th,
+.table td,
+.menu-label {
+  color: var(--ink) !important;
+}
+
+.menu-label {
+  letter-spacing: 0.12em;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.55;
+}
+
+.scrim {
+  background: rgba(255, 255, 255, 0.6) !important;
+}
+
+.out {
+  color: var(--ink) !important;
+  border: 1.5px solid var(--ink) !important;
+  border-radius: 50% !important;
+}
+
+.av {
+  color: #fff !important;
+  background: var(--ink) !important;
+}
+
+.search {
+  border-radius: var(--radius-pill) !important;
+}
+
+.seg {
+  border: 1.5px solid var(--ink) !important;
+  border-radius: var(--radius-pill) !important;
+  background: #fff !important;
+  overflow: hidden;
+}
+
+.seg button {
+  color: var(--ink) !important;
+}
+
+.empty b {
+  color: var(--ink) !important;
+}
+
+/* 3D no hero da visão geral */
+.hero.glass {
+  border: 2px solid var(--ink) !important;
+  box-shadow: var(--shadow-lg) !important;
+  background: #fff !important;
+}

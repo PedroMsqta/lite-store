@@ -1,0 +1,12 @@
+{
+  "name": "lite-store",
+  "version": "2.0.0",
+  "description": "Loja de vendas com login 3D, contas de clientes, pedidos e painel admin",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}

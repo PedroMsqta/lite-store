@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel do administrador</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/configuracao.js"></script>
+<script src="assets/servidor.js"></script>
+<script src="assets/tema.js"></script>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/auth.css">
+<link rel="stylesheet" href="assets/lite.css?v=3">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+
+<main class="auth" id="auth" hidden></main>
+
+<div class="app" id="app" hidden>
+  <div class="scrim" id="scrim"></div>
+  <aside class="sidebar glass">
+    <div class="brand">
+      <div class="brand-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+      <div><b id="brandName">Loja</b><small>Admin center</small></div>
+    </div>
+    <div class="menu-label">MENU</div>
+    <button class="nav-btn" data-view="inicio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Visão geral</button>
+    <button class="nav-btn" data-view="produtos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+      Produtos <span class="pill" id="nProd">0</span></button>
+    <button class="nav-btn" data-view="categorias">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+      Categorias</button>
+    <button class="nav-btn" data-view="pedidos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+      Pedidos <span class="pill" id="nPend" hidden>0</span></button>
+    <button class="nav-btn" data-view="clientes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.1a4 4 0 0 1 0 7.8M22 21a7 7 0 0 0-4.5-6.5"/></svg>
+      Clientes</button>
+    <div class="menu-label">SISTEMA</div>
+    <button class="nav-btn" data-view="admins">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg>
+      Administradores</button>
+    <button class="nav-btn" data-view="config">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+      Configurações</button>
+    <a class="nav-btn" href="index.html" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+      Abrir a loja</a>
+    <div class="side-foot">
+      <div id="donoAv"></div>
+      <div style="min-width:0"><b id="donoNome">Dono</b><small>Administrador</small></div>
+      <button class="out" id="btnSair" title="Sair" aria-label="Sair"></button>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar glass">
+      <button class="burger" id="burger" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg></button><i class="tb-sep" aria-hidden="true"></i>
+      <div class="top-title" id="topTitle">Visão geral</div>
+      <label class="search" id="searchBox" style="margin-left:auto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar…" autocomplete="off">
+      </label>
+      <div class="top-right">
+        <button class="btn btn-primary" id="btnNew" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Novo produto</span></button>
+      </div>
+    </header>
+
+    <section class="view" id="view-inicio">
+      <div class="stats">
+        <div class="stat glass"><div class="stat-top">Faturamento<div class="stat-ic i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div>
+          <div class="stat-v" id="sFat">R$ 0,00</div><div class="stat-s"><span class="badge ok">Pagos + entregues</span></div></div>
+        <div class="stat glass"><div class="stat-top">Pedidos<div class="stat-ic i-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg></div></div>
+          <div class="stat-v" id="sPed">0</div><div class="stat-s"><span class="badge warn" id="sPend">0 pendentes</span></div></div>
+        <div class="stat glass"><div class="stat-top">Clientes<div class="stat-ic i-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/></svg></div></div>
+          <div class="stat-v" id="sCli">0</div><div class="stat-s"><span class="badge ok" id="sCliNovos">0 esta semana</span></div></div>
+        <div class="stat glass"><div class="stat-top">Produtos<div class="stat-ic i-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/></svg></div></div>
+          <div class="stat-v" id="sProd">0</div><div class="stat-s"><span class="badge info" id="sAtivos">0 ativos</span></div></div>
+      </div>
+      <div class="card glass">
+        <div class="card-h"><div><h2>Pedidos recentes</h2><p>Os últimos pedidos feitos na loja</p></div>
+          <button class="btn btn-ghost btn-sm" data-go="pedidos">Ver todos</button></div>
+        <div id="recentes"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-produtos">
+      <div class="card glass">
+        <div class="card-h"><div><h2>Produtos e planos</h2><p id="prodSub"></p></div></div>
+        <div id="prodBox"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-pedidos">
+      <div class="card glass">
+        <div class="card-h"><div><h2>Todos os pedidos</h2><p>Mude o status quando o cliente pagar ou receber</p></div>
+          <div class="seg" id="pedFiltro">
+            <button data-f="" class="on">Todos</button><button data-f="pendente">Pendentes</button>
+            <button data-f="pago">Pagos</button><button data-f="entregue">Entregues</button><button data-f="cancelado">Cancelados</button>
+          </div></div>
+        <div id="pedBox"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-clientes">
+      <div class="card glass">
+        <div class="card-h"><div><h2>Clientes cadastrados</h2><p id="cliSub"></p></div></div>
+        <div id="cliBox"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-categorias">
+      <div class="card glass">
+        <div class="card-h"><div><h2>Categorias</h2><p id="catSub">Crie as categorias fixas do site. Ao adicionar ou editar um produto, você escolhe uma delas.</p></div></div>
+        <form class="form" id="catForm" novalidate>
+          <div class="field"><label for="catNovo">Nova categoria</label><input class="inp" id="catNovo" placeholder="Ex: Bots, Mods, Sites…" autocomplete="off"></div>
+          <div class="box-foot" style="justify-content:flex-start"><button class="btn btn-primary" type="submit">Adicionar categoria</button></div>
+        </form>
+        <div id="catBox"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-admins">
+      <div class="card glass">
+        <div class="card-h"><div><h2>Administradores</h2><p id="admSub"></p></div></div>
+        <form class="form" id="admForm" novalidate>
+          <div class="row2">
+            <div class="field"><label for="aEmail">Gmail do novo administrador</label><input class="inp" id="aEmail" type="email" maxlength="254" placeholder="pessoa@gmail.com" autocomplete="off"></div>
+            <div class="field"><label for="aNome">Nome (opcional)</label><input class="inp" id="aNome" placeholder="Ex: João"></div>
+          </div>
+          <div class="box-foot" style="justify-content:flex-start"><button class="btn btn-primary" type="submit" id="admAdd">Adicionar administrador</button></div>
+          <p class="hint" id="admHint">Quem for adicionado entra no painel pelo botão do Google com esse Gmail. Qualquer outro Gmail é recusado. Vale na hora, sem reiniciar.</p>
+        </form>
+        <div id="admBox"></div>
+      </div>
+      <div class="card glass" style="margin-top:16px">
+        <div class="card-h"><div><h2>Registro de segurança</h2><p>Últimos acessos ao painel (entradas, tentativas negadas, mudanças)</p></div></div>
+        <div id="logBox"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-config">
+      <form class="card glass" id="cfgForm">
+        <div class="card-h"><div><h2>Dados da loja</h2><p>Aparecem para os clientes e na tela de login</p></div></div>
+        <div class="form">
+          <div class="row2">
+            <div class="field"><label for="cNome">Nome da loja</label><input class="inp" id="cNome"></div>
+            <div class="field"><label for="cSub">Subtítulo</label><input class="inp" id="cSub"></div>
+          </div>
+          <div class="field"><label for="cDono">Nome do dono</label><input class="inp" id="cDono" placeholder="Aparece no painel"></div>
+          <div class="field"><label for="cWpp">WhatsApp que recebe os pedidos</label><input class="inp" id="cWpp" inputmode="tel" placeholder="5585999999999">
+            <p class="hint">Com código do país e DDD, só números. Ex: 55 85 99999-9999 → 5585999999999</p></div>
+          <div class="row2">
+            <div class="field"><label for="cIg">Instagram</label><input class="inp" id="cIg" placeholder="@seuusuario ou link"></div>
+            <div class="field"><label for="cTk">TikTok</label><input class="inp" id="cTk" placeholder="@seuusuario ou link"></div>
+          </div>
+        </div>
+        <div class="card-h" style="margin-top:22px"><div><h2>Cor do site</h2><p>Troca a cor de destaque em todo o site (loja, painel e login)</p></div></div>
+        <div class="form"><div class="cores" id="cores" role="radiogroup" aria-label="Cor do site">
+          <button type="button" class="cor" data-cor="laranja"><i style="background:#ff5a1f"></i>Laranja</button>
+          <button type="button" class="cor" data-cor="azul"><i style="background:#38bdf8"></i>Azul claro</button>
+          <button type="button" class="cor" data-cor="verde"><i style="background:#4ade80"></i>Verde claro</button>
+          <button type="button" class="cor" data-cor="rosa"><i style="background:#ec4899"></i>Rosa</button>
+          <button type="button" class="cor" data-cor="vermelho"><i style="background:#ef4444"></i>Vermelho</button>
+          <button type="button" class="cor" data-cor="branco"><i style="background:#f4f4f5"></i>Branco</button>
+        </div></div>
+        <p class="hint" id="lojaTrava" hidden>🔒 Só o <b>dono</b> da loja (Gmail fixo no <code>config.json</code>) pode mudar estes dados e a cor do site.</p>
+        <div class="box-foot" style="justify-content:flex-start"><button class="btn btn-primary" type="submit" id="cfgSalvar">Salvar</button></div>
+      </form>
+
+      <form class="card glass" id="crForm" style="margin-top:16px">
+        <div class="card-h" style="margin-top:22px"><div><h2>Perfil do criador</h2><p>Aparece no card "quem criou" da tela inicial</p></div></div>
+        <div class="form">
+          <div class="field"><label>Foto de perfil</label><input type="hidden" id="cFoto"></div>
+          <div class="row2">
+            <div class="field"><label for="cCNome">Seu nome</label><input class="inp" id="cCNome" placeholder="Dev Pedro ☕"></div>
+            <div class="field"><label for="cCargo">Cargo</label><input class="inp" id="cCargo" placeholder="Full Stack Developer"></div>
+          </div>
+          <div class="field"><label for="cSobre">Sobre você</label><textarea class="inp" id="cSobre" rows="5" placeholder="Eu crio sites e bots..."></textarea></div>
+        </div>
+        <p class="hint" id="crTrava" hidden>🔒 Só o <b>criador</b> do site (Gmail fixo no <code>config.json</code>) pode editar este perfil. Nem o dono edita.</p>
+        <div class="box-foot" style="justify-content:flex-start"><button class="btn btn-primary" type="submit" id="crSalvar">Salvar perfil</button></div>
+      </form>
+      <div class="banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <div>O <b>dono</b> e o <b>criador</b> (Gmails fixos) e a porta ficam em <code>config.json</code>. Os outros administradores você adiciona na aba <b>Administradores</b>.
+        Produtos, pedidos e clientes ficam na pasta <code>database/</code>.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <form class="box glass" id="pForm" novalidate>
+    <div class="card-h" style="margin-bottom:20px">
+      <div><h2 id="mTitle">Novo produto</h2><p>Nome, descrição, planos e preços</p></div>
+      <button type="button" class="xclose" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="form">
+      <div class="row2">
+        <div class="field"><label for="fNome">Nome</label><input class="inp" id="fNome" placeholder="Ex: Bot de WhatsApp"></div>
+        <div class="field"><label>Categoria (opcional)</label><input type="hidden" id="fCat"><div class="dd" id="ddCat"></div></div>
+      </div>
+      <div class="field"><label for="fDesc">Descrição</label><textarea class="inp" id="fDesc" placeholder="O que o cliente recebe, como funciona, prazo de entrega…"></textarea></div>
+      <div class="field"><label class="toggle"><input type="checkbox" id="fTempo"><i></i><span>Produto com tempo / validade (horas, dias, semanas, meses, anos ou o que você quiser)</span></label>
+        <p class="hint">Desmarcado: você coloca só o preço. Marcado: escolha a duração de cada plano.</p></div>
+      <div class="field" id="boxPreco"><label for="fPreco">Preço</label><div class="money"><input class="inp" id="fPreco" inputmode="decimal" placeholder="0,00"></div></div>
+      <div class="field" id="boxPlanos"><label>Planos e preços</label>
+        <div class="plans-ed" id="plansEd"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="addPlan" style="margin-top:10px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar plano</button></div>
+      <div class="field"><label>Foto ou vídeo do produto (opcional)</label><input type="hidden" id="fImg">
+        <p class="hint">Aparece no card no tamanho certo (quadrada, paisagem ou retrato). Vídeo MP4 ou WEBM de até 50 MB.</p></div>
+      <div class="row2">
+        <div class="field"><label for="fStatus">Status</label>
+          <select class="inp" id="fStatus"><option value="ativo">Ativo (aparece na loja)</option><option value="pausado">Pausado (escondido)</option></select></div>
+        <div class="field"><label>Destaque</label>
+          <label class="toggle"><input type="checkbox" id="fDest"><i></i><span>Mostrar nos destaques</span></label></div>
+      </div>
+    </div>
+    <div class="box-foot">
+      <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
+      <button type="submit" class="btn btn-primary" id="btnSave">Salvar produto</button>
+    </div>
+  </form>
+</div>
+
+<script src="assets/base.js"></script>
+<script src="assets/auth.js"></script>
+<script src="assets/admin.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="assets/fundo3d.js"></script>
+<script src="assets/tilt3d.js"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar — Lite Store</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/configuracao.js"></script>
+<script src="assets/servidor.js"></script>
+<script src="assets/tema.js"></script>
+<script>try{if(localStorage.getItem('loja_cliente')&&!/^#g(token|erro)=/.test(location.hash))location.replace('loja.html');}catch(e){}</script>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/auth.css">
+<link rel="stylesheet" href="assets/lite.css?v=3">
+<style>
+  /* Landing no estilo Lite Store FF */
+  body{background:#fff!important;color:#0a0a0a;font-family:'Space Grotesk',system-ui,sans-serif;margin:0;overflow-x:hidden}
+  #lite3d{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .ff{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
+  .ff-header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;gap:12px}
+  .ff-logo{font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px}
+  .ff-logo i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#0a0a0a;animation:p 2s infinite}
+  @keyframes p{50%{transform:scale(1.7);opacity:.35}}
+  .ff-btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:11px 19px;border:1.5px solid #0a0a0a;border-radius:50px;
+    background:#0a0a0a;color:#fff;font:600 13px 'Space Grotesk',sans-serif;
+    cursor:pointer;transition:transform .25s,box-shadow .25s;
+    animation:adminPulse 3s ease-in-out infinite;
+  }
+  .ff-btn:hover{transform:translateY(-3px);box-shadow:0 6px 18px #0002}
+  .ff-btn:active{transform:scale(.95)}
+  @keyframes adminPulse{50%{box-shadow:0 0 0 5px #0a0a0a12}}
+  .ff-hero{
+    flex:1;min-height:70dvh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;
+    padding:20px;perspective:900px;
+  }
+  .ff-hero h1{
+    font-size:clamp(48px,14vw,120px);line-height:.92;font-weight:700;
+    letter-spacing:-3px;margin:0;animation:f 5s ease-in-out infinite;
+  }
+  .ff-hero h1 em{
+    font-style:normal;color:transparent;-webkit-text-stroke:2px #0a0a0a;display:block;
+  }
+  @keyframes f{50%{translate:0 -12px}}
+  .ff-hero p{margin:22px 0 28px;max-width:480px;color:#444;line-height:1.5;font-size:16px}
+  .ff-cta{
+    display:inline-block;background:#0a0a0a;color:#fff;border:2px solid #0a0a0a;
+    padding:14px 28px;border-radius:50px;font:600 15px 'Space Grotesk',sans-serif;
+    cursor:pointer;transition:transform .2s,box-shadow .2s;
+  }
+  .ff-cta:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+  .ff-cta:active{transform:scale(.95)}
+  .ff-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:24px}
+  .ff-pills span{
+    border:1.5px solid #0a0a0a;border-radius:999px;padding:6px 14px;
+    font-size:12px;font-weight:600;background:#fff;
+  }
+  .ff-foot{
+    text-align:center;padding:28px 20px 36px;border-top:2px solid #0a0a0a;
+    font-size:14px;line-height:1.8;color:#555;
+  }
+  /* modal login */
+  .lp-modal{position:fixed;inset:0;z-index:50;background:rgba(255,255,255,.72);
+    display:none;align-items:center;justify-content:center;padding:16px}
+  .lp-modal.on{display:flex}
+  .lp-box{
+    position:relative;width:min(420px,100%);background:#fff;
+    border:2px solid #0a0a0a;border-radius:22px;box-shadow:8px 8px 0 #0a0a0a;
+    padding:18px 16px 22px;max-height:90dvh;overflow:auto;
+  }
+  .lp-x{
+    position:absolute;top:10px;right:12px;width:36px;height:36px;
+    border:1.5px solid #0a0a0a;border-radius:50%;background:#fff;
+    font-size:22px;line-height:1;cursor:pointer;
+  }
+  @media(max-width:600px){
+    .ff-header{padding:16px}
+    .ff-logo{font-size:18px}
+    .ff-btn{padding:10px 14px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+<canvas id="lite3d" aria-hidden="true"></canvas>
+
+<div class="ff">
+  <header class="ff-header">
+    <div class="ff-logo"><i></i><span id="logo">Lite Store</span></div>
+    <button class="ff-btn" type="button" data-abrir>Entrar</button>
+  </header>
+
+  <main class="ff-hero">
+    <h1>Lite<em>Store</em></h1>
+    <p>Produtos, planos e entrega rápida. Entre na sua conta e escolha o que quiser.</p>
+    <button class="ff-cta" type="button" data-abrir>Explorar agora</button>
+    <div class="ff-pills">
+      <span>Produtos</span>
+      <span>Planos</span>
+      <span>Suporte</span>
+    </div>
+  </main>
+
+  <footer class="ff-foot">
+    Copyright 2026 Lite Store. Desenvolvido por <b id="pfNome">Dev Pedro</b> ☕︎
+  </footer>
+</div>
+
+<div class="lp-modal" id="modal" aria-hidden="true">
+  <div class="lp-box">
+    <button class="lp-x" id="fechar" type="button" aria-label="Fechar">×</button>
+    <main class="auth story-mode" id="auth"></main>
+  </div>
+</div>
+
+<script src="assets/base.js"></script>
+<script src="assets/auth.js"></script>
+<script>
+(function(){
+  var KEY = 'loja_cliente';
+  function irParaLoja(){ location.replace('loja.html'); }
+  var h = location.hash, erroInicial = '';
+  if (/^#gtoken=/.test(h)){ UI.lsSet(KEY, decodeURIComponent(h.slice(8))); history.replaceState(null,'',location.pathname); return irParaLoja(); }
+  if (/^#gerro=/.test(h)){ erroInicial = decodeURIComponent(h.slice(7)); history.replaceState(null,'',location.pathname); }
+
+  var modal = document.getElementById('modal');
+  function abrir(){ modal.classList.add('on'); modal.setAttribute('aria-hidden','false'); }
+  function fechar(){ modal.classList.remove('on'); modal.setAttribute('aria-hidden','true'); if (document.activeElement) document.activeElement.blur(); }
+  [].forEach.call(document.querySelectorAll('[data-abrir]'), function(b){ b.addEventListener('click', abrir); });
+  document.getElementById('fechar').addEventListener('click', fechar);
+  modal.addEventListener('mousedown', function(e){ if (e.target === modal) fechar(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') fechar(); });
+
+  var temToken = !!UI.lsGet(KEY);
+  var check = temToken ? UI.api('GET','eu',null,KEY).then(function(){ return true; }).catch(function(){ UI.lsSet(KEY,null); return false; }) : Promise.resolve(false);
+  check.then(function(logado){
+    if (logado) return irParaLoja();
+    return UI.api('GET','publico').catch(function(){ return { nomeLoja:'Lite Store' }; }).then(function(loja){
+      var nome = loja.nomeLoja || 'Lite Store';
+      document.title = 'Entrar — ' + nome;
+      document.getElementById('logo').textContent = nome;
+      if (loja.criadorNome) document.getElementById('pfNome').textContent = loja.criadorNome;
+      AuthCard.montar({
+        modo:'cliente',
+        alvo: document.getElementById('auth'),
+        loja: loja,
+        googleRedirect: '/api/auth/google-redirect',
+        erroInicial: erroInicial,
+        aoEntrar: function(token){ UI.lsSet(KEY, token); irParaLoja(); }
+      });
+      if (erroInicial) abrir();
+    });
+  });
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="assets/fundo3d.js"></script>
+<script src="assets/tilt3d.js"></script>
+</body>
+</html>
